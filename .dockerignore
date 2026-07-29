@@ -9,3 +9,4 @@ build.bat
 README.MD
 dist/
 old_delete/
+mock_yzj_server.go
