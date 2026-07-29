@@ -1,4 +1,7 @@
-FROM golang:1.20.6-alpine3.18 as builder
+FROM docker.1ms.run/golang:1.20.6-alpine3.18 as builder
+
+ARG HTTP_PROXY
+ARG HTTPS_PROXY
 
 WORKDIR $GOPATH/src/github.com/feiyu563/PrometheusAlert
 
@@ -11,10 +14,14 @@ ENV GOPROXY https://goproxy.cn,direct
 
 COPY . $GOPATH/src/github.com/feiyu563/PrometheusAlert
 
-RUN go build
+RUN if [ -n "$HTTP_PROXY" ]; then \
+      export http_proxy=$HTTP_PROXY && \
+      export https_proxy=$HTTPS_PROXY; \
+    fi && \
+    go build
 
 # -----------------------------------------------------------------------------
-FROM alpine:3.18
+FROM docker.1ms.run/alpine:3.18
 
 LABEL maintainer="jikun.zhang"
 
