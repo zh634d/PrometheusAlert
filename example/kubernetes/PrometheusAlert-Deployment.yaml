@@ -1,0 +1,135 @@
+# apiVersion: v1
+# kind: Namespace
+# metadata:
+#   name: monitoring
+---  
+apiVersion: v1
+data:
+  app.conf: |
+    #---------------------↓全局配置-----------------------
+    appname = PrometheusAlert
+    #登录用户名
+    login_user=prometheusalert
+    #登录密码
+    login_password=prometheusalert
+    #监听地址
+    httpaddr = "0.0.0.0"
+    #监听端口
+    httpport = 8080
+    runmode = prod
+    #开启JSON请求
+    copyrequestbody = true
+    #钉钉告警 告警logo图标地址
+    logourl=https://raw.githubusercontent.com/feiyu563/PrometheusAlert/master/doc/images/alert-center.png
+    #是否前台输出file or console
+    logtype=file
+    #日志文件路径
+    logpath=logs/prometheusalertcenter.log
+    #转换Prometheus,graylog告警消息的时区为CST时区(如默认已经是CST时区，请勿开启)
+    prometheus_cst_time=0
+    #数据库驱动，支持sqlite3，mysql,postgres如使用mysql或postgres，请开启db_host,db_port,db_user,db_password,db_name的注释
+    db_driver=sqlite3
+    #db_host=127.0.0.1
+    #db_port=3306
+    #db_user=root
+    #db_password=root
+    #db_name=prometheusalert
+    # 热更新配置文件
+    open-hotreload=0
+  user.csv: |
+    2019年4月10日,15888888881,小张,15999999999,备用联系人小陈,15999999998,备用联系人小赵
+    2019年4月11日,15888888882,小李,15999999999,备用联系人小陈,15999999998,备用联系人小赵
+    2019年4月12日,15888888883,小王,15999999999,备用联系人小陈,15999999998,备用联系人小赵
+    2019年4月13日,15888888884,小宋,15999999999,备用联系人小陈,15999999998,备用联系人小赵
+kind: ConfigMap
+metadata:
+  name: prometheus-alert-center-conf
+  # namespace: monitoring
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: prometheus-alert-center
+    alertname: prometheus-alert-center
+  name: prometheus-alert-center
+#   namespace: monitoring  
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prometheus-alert-center
+      alertname: prometheus-alert-center
+  template:
+    metadata:
+      labels:
+        app: prometheus-alert-center
+        alertname: prometheus-alert-center
+    spec:
+      containers:
+      - image: feiyu563/prometheus-alert:master
+        name: prometheus-alert-center
+        env:
+        - name: TZ
+          value: "Asia/Shanghai"
+        ports:
+        - containerPort: 8080
+          name: http
+        resources:
+          limits:
+            cpu: 200m
+            memory: 200Mi
+          requests:
+            cpu: 100m
+            memory: 100Mi
+        volumeMounts:
+        - name: prometheus-alert-center-conf-map
+          mountPath: /app/conf/app.conf
+          subPath: app.conf
+        - name: prometheus-alert-center-conf-map
+          mountPath: /app/user.csv
+          subPath: user.csv
+      volumes:
+      - name: prometheus-alert-center-conf-map
+        configMap:
+          name: prometheus-alert-center-conf
+          items:
+          - key: app.conf
+            path: app.conf
+          - key: user.csv
+            path: user.csv
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    alertname: prometheus-alert-center
+  name: prometheus-alert-center
+#   namespace: monitoring  
+  annotations:
+    prometheus.io/scrape: 'true'
+    prometheus.io/port: '8080'  
+spec:
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+  selector:
+    app: prometheus-alert-center
+---
+# apiVersion: networking.k8s.io/v1beta1
+# kind: Ingress
+# metadata:
+#   annotations:
+#     kubernetes.io/ingress.class: nginx
+#   name: prometheus-alert-center
+#   namespace: monitoring
+# spec:
+#   rules:
+#     - host: alert-center.local
+#       http:
+#         paths:
+#           - backend:
+#               serviceName: prometheus-alert-center
+#               servicePort: 8080
+#             path: /    

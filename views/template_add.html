@@ -1,0 +1,396 @@
+{{template "main" .}}
+<style>
+  .code-editor {
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    background-color: #1e1e1e !important;
+    color: #9cdcfe !important;
+    border: 1px solid #3c3c3c !important;
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+  }
+  .code-editor:focus {
+    border-color: #007bff !important;
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25), inset 0 1px 3px rgba(0,0,0,0.5);
+  }
+  .code-editor-pink {
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    background-color: #1e1e1e !important;
+    color: #ce9178 !important;
+    border: 1px solid #3c3c3c !important;
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);
+  }
+  .code-editor-pink:focus {
+    border-color: #e83e8c !important;
+    box-shadow: 0 0 0 0.2rem rgba(232,62,140,0.25), inset 0 1px 3px rgba(0,0,0,0.5);
+  }
+</style>
+
+  <!-- Navbar -->
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <!-- Left navbar links -->
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+      <li class="nav-item d-none d-sm-inline-block">
+        <a href="/template" class="nav-link">模版管理</a>
+      </li>
+    </ul>
+  </nav>
+  <!-- /.navbar -->
+
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1>添加自定义模版</h1>
+          </div>
+        </div>
+      </div><!-- /.container-fluid -->
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+
+      <!-- Default box -->
+      <div class="card">
+        <div class="card-header bg-navy">
+          <h3 class="card-title"><i class="fas fa-plus mr-2"></i> 创建全新的告警通知模版</h3>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool text-white" data-card-widget="collapse" title="Collapse">
+              <i class="fas fa-minus"></i>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+
+			<form class="form-horizontal" method="POST" action="##" enctype="multipart/form-data" onsubmit="return false" id="formtpl">
+			
+			  <div class="row mb-3">
+				<div class="col-12">
+				  <div class="form-group">
+					<label class="form-label text-dark">* 模版唯一标识名称 (Tpl Name)</label>
+					<input type="text" id="name" name="name" class="form-control" placeholder="英文、拼音或数字。模版名称不可重复且必须唯一，如 prometheustpl">
+				  </div>
+				</div>
+			  </div>
+
+			  <div class="row mb-3">
+				<div class="col-sm-6">
+				  <div class="form-group">
+					<label class="form-label text-dark">* 模版通知渠道类型 (Tpl Type)</label>
+					<select class="form-control" name="type" id="type" onchange="typeChange()">
+					<option value="dd">钉钉</option>
+					<option value="wx">企业微信</option>
+					<option value="workwechat">企业微信应用</option>
+					<option value="fs">飞书</option>
+					<option value="yzj">云之家</option>
+					<option value="webhook">WebHook</option>
+					<option value="txdx">腾讯云短信</option>
+					<option value="txdh">腾讯云电话</option>
+					<option value="alydx">阿里云短信</option>
+					<option value="alydh">阿里云电话</option>
+					<option value="bddx">百度云短信</option>
+					<option value="rlydh">容联云电话</option>
+					<option value="7moordx">七陌短信</option>
+					<option value="7moordh">七陌语音电话</option>
+					<option value="email">Email</option>
+					<option value="tg">Telegram</option>
+					<option value="rl">百度Hi(如流)</option>
+					<option value="voice">语音播报</option>
+					<option value="fsapp">飞书机器人应用</option>
+					<option value="kafka">Kafka</option>
+					</select>
+                    
+                    <div id="divContentType" style="display: none;" class="mt-2">
+                        <label class="form-label text-dark small">请求的 Content-Type</label>
+                        <select class="form-control form-control-sm" id="contentType" name="contentType">
+                            <option value="application/json" selected="selected">application/json</option>
+					        <option value="application/x-www-form-urlencoded">application/x-www-form-urlencoded</option>
+                        </select>
+                    </div>
+				  </div>
+				</div>
+				<div class="col-sm-6">
+				  <div class="form-group">
+					<label class="form-label text-dark">* 模版适配数据来源用途 (Tpl Use)</label>
+					<select class="form-control" name="use" id="use">
+					<option value="Prometheus">Prometheus</option>
+					<option value="Graylog2">Graylog2</option>
+					<option value="Graylog3">Graylog3</option>
+					<option value="Grafana">Grafana</option>
+					<option value="SonarQube">SonarQube</option>
+					<option value="Jenkins">Jenkins</option>
+					<option value="WebHook">WebHook</option>
+					<option value="ALiYun">阿里云-云监控</option>
+					<option value="Other">Other</option>
+					</select>
+				  </div>
+				</div>
+			  </div>
+			
+			  <div class="row mb-3">
+				<div class="col-sm-6">
+				  <div class="form-group">
+					<label class="form-label text-dark">* Go text/template 模版语法渲染内容:</label>
+					<textarea class="form-control code-editor-pink" cols="30" rows="12" id="content" name="content" placeholder="模版内容请参照go语言模版进行编写，匹配的JSON内容可在PrometheusAlert的日志中寻找对应监控告警系统发来的消息"></textarea>
+				  </div>
+				</div>
+				
+				<div class="col-sm-6">
+				  <div class="form-group">
+					<label class="form-label text-dark">原始消息协议 JSON 样例内容 (调试用):</label>
+					<textarea class="form-control code-editor" cols="30" rows="12" id="pjson" name="pjson" placeholder="在“仪表板-运行日志”中寻找对应的原始推送 JSON，复制到此处进行一键发送测试。"></textarea>
+				  </div>
+				</div>
+			  </div>
+
+			  <div class="row">
+				<div id="Purl" class="col-sm-6">
+				  <div class="form-group">
+					<label id="typestr" class="form-label text-dark">钉钉机器人地址</label>
+					<input type="text" id="purl" class="form-control" name="purl" value="">
+				  </div>
+				</div>
+
+				<div id="Pat" class="col-sm-6">
+				  <div class="form-group">
+					<label id="typestr" class="form-label text-dark">@某人</label>
+					<input type="text" id="pat" class="form-control" name="pat" value=""  placeholder="钉钉使用手机号，企业微信机器人使用用户帐号，飞书机器人使用Email。">
+				  </div>
+				</div>
+
+				<div id="Party" class="col-sm-6" style="display:none">
+				  <div class="form-group">
+					<label id="typestr" class="form-label text-dark">接受部门</label>
+					<input type="text" id="pparty" class="form-control" name="pparty" value="">
+				  </div>
+				</div>
+
+				<div id="Tag" class="col-sm-6" style="display:none">
+				  <div class="form-group">
+					<label id="typestr" class="form-label text-dark">接受标签</label>
+					<input type="text" id="ptag" class="form-control" name="ptag" value="">
+				  </div>
+				</div>
+
+			  </div>
+
+			<br />
+			
+			<div class="text-right">
+			  <span class="text-muted mr-3 font-weight-bold"><i class="fas fa-exclamation-circle text-warning"></i> 进行一键模版测试前请先点击保存模版</span>
+			  
+			  <button class="btn btn-success font-weight-bold mr-2" onclick="savetpl();">
+			    <i class="fas fa-save mr-1"></i> 保存模版
+			  </button>
+
+			  <button class="btn btn-info font-weight-bold" onclick="sendtest();">
+			    <i class="fas fa-bullhorn mr-1"></i> 模版测试
+			  </button>
+			</div>
+			</form>
+
+        </div>
+        <!-- /.card-body -->
+        <div class="card-footer bg-light">
+          <i class="fas fa-info-circle text-primary"></i> <strong>特别提醒：</strong>自定义模板仅支持 <code>/prometheusalert</code> 接口，其他第三方直连接口均为系统固定模版接口，不支持自定义模板。
+        </div>
+        <!-- /.card-footer-->
+      </div>
+      <!-- /.card -->
+
+    </section>
+    <!-- /.content -->
+  </div>
+  <!-- /.content-wrapper -->
+{{template "endhtml"}}
+<script>
+function typeChange(){
+ var objS = document.getElementById("type");
+ var typeStr = document.getElementById("typestr");
+ var typeSelect = objS.options[objS.selectedIndex].value;
+ 
+ if (typeSelect=="dd"){
+	typeStr.innerText="钉钉机器人地址";
+	document.getElementById("Purl").style.display="";
+	document.getElementById("Pat").style.display="";
+	document.getElementById("Party").style.display="none";
+	document.getElementById("Tag").style.display="none";
+    document.getElementById("divContentType").style.display="none";
+ } else if(typeSelect=="wx"){
+	typeStr.innerText="微信机器人地址";
+	document.getElementById("Purl").style.display="";
+	document.getElementById("Pat").style.display="";
+	document.getElementById("Party").style.display="none";
+	document.getElementById("Tag").style.display="none";
+    document.getElementById("divContentType").style.display="none";
+ } else if(typeSelect=="fs"){
+	typeStr.innerText="飞书机器人地址";
+	document.getElementById("Purl").style.display="";
+	document.getElementById("Pat").style.display="";
+	document.getElementById("Party").style.display="none";
+	document.getElementById("Tag").style.display="none";
+    document.getElementById("divContentType").style.display="none";
+ } else if(typeSelect=="yzj"){
+	typeStr.innerText="云之家机器人地址";
+	document.getElementById("Purl").style.display="";
+	document.getElementById("Pat").style.display="none";
+	document.getElementById("Party").style.display="none";
+	document.getElementById("Tag").style.display="none";
+    document.getElementById("divContentType").style.display="none";
+ } else if(typeSelect=="fsapp"){
+	typeStr.innerText="飞书 用户open_id、user_id、union_ids、部门open_department_id";
+	document.getElementById("Purl").style.display="none";
+	document.getElementById("Pat").style.display="";
+	document.getElementById("Party").style.display="none";
+	document.getElementById("Tag").style.display="none";
+    document.getElementById("divContentType").style.display="none";
+ } else if(typeSelect=="voice"){
+	typeStr.innerText="";
+	document.getElementById("Purl").style.display="none";
+	document.getElementById("Pat").style.display="none";
+	document.getElementById("Party").style.display="none";
+	document.getElementById("Tag").style.display="none";
+    document.getElementById("divContentType").style.display="none";
+ } else if(typeSelect=="webhook"){
+	typeStr.innerText="WebHook地址";
+	document.getElementById("Purl").style.display="";
+	document.getElementById("Pat").style.display="none";
+	document.getElementById("Party").style.display="none";
+	document.getElementById("Tag").style.display="none";
+    document.getElementById("divContentType").style.display="";
+ } else if(typeSelect=="email"){
+	typeStr.innerText="邮箱(多个请以,隔开)";
+	document.getElementById("Purl").style.display="";
+	document.getElementById("Pat").style.display="none";
+	document.getElementById("Party").style.display="none";
+	document.getElementById("Tag").style.display="none";
+    document.getElementById("divContentType").style.display="none";
+ } else if(typeSelect=="rl"){
+	typeStr.innerText="百度Hi(如流)群id";
+	document.getElementById("Purl").style.display="";
+	document.getElementById("Pat").style.display="none";
+	document.getElementById("Party").style.display="none";
+	document.getElementById("Tag").style.display="none";
+    document.getElementById("divContentType").style.display="none";
+ } else if(typeSelect=="workwechat"){
+	typeStr.innerText="接受用户";
+	document.getElementById("Purl").style.display="";
+	document.getElementById("Pat").style.display="none";
+	document.getElementById("Party").style.display="";
+	document.getElementById("Tag").style.display="";
+    document.getElementById("divContentType").style.display="none";
+ } else if(typeSelect=="kafka"){
+	 typeStr.innerText="Kafka";
+	 document.getElementById("Purl").style.display="none";
+	 document.getElementById("Pat").style.display="none";
+	 document.getElementById("Party").style.display="none";
+	 document.getElementById("Tag").style.display="none";
+	 document.getElementById("divContentType").style.display="none";
+ } else{
+	typeStr.innerText="手机号";
+	document.getElementById("Purl").style.display="";
+	document.getElementById("Pat").style.display="none";
+	document.getElementById("Party").style.display="none";
+	document.getElementById("Tag").style.display="none";
+    document.getElementById("divContentType").style.display="none";
+ }
+ 
+}
+
+function savetpl(){
+var uname=document.getElementById("name");
+if (uname.value.length==0){
+	alert('模版名称不能为空');
+	return
+};
+var ucontent=document.getElementById("content");
+if (ucontent.value.length==0){
+	alert('模版内容不能为空');
+	return
+};
+
+$.ajax({
+	type: "POST",
+	dataType: "json",
+	url: '{{ urlfor "MainController.AddTpl"}}',
+	data: $('#formtpl').serialize(),
+	success: function (result) {
+		console.log(result);
+		if (result == null) {
+			alert("模版保存成功!");
+		} else {
+			alert(result);
+		};
+	},
+    error: function() {
+        alert("网络请求失败，模板保存失败");
+    }
+});
+
+}
+
+function sendtest(){
+	var uname=document.getElementById("name");
+	var utype=document.getElementById("type");
+	var upjson=document.getElementById("pjson");
+	var upurl=document.getElementById("purl");
+	var upat=document.getElementById("pat");
+	var upparty=document.getElementById("pparty");
+	var uptag=document.getElementById("ptag");
+	var ucontentType=document.getElementById("contentType")
+	var sendurl="";
+	if (utype.value=="dd"){
+	   sendurl='{{ urlfor "PrometheusAlertController.PrometheusAlert"}}?type='+utype.value+'&tpl='+uname.value+'&ddurl='+upurl.value+'&at='+upat.value;
+	} else if(utype.value=="wx"){
+	   sendurl='{{ urlfor "PrometheusAlertController.PrometheusAlert"}}?type='+utype.value+'&tpl='+uname.value+'&wxurl='+upurl.value+'&at='+upat.value;
+	} else if(utype.value=="fs"){
+	   sendurl='{{ urlfor "PrometheusAlertController.PrometheusAlert"}}?type='+utype.value+'&tpl='+uname.value+'&fsurl='+upurl.value+'&at='+upat.value;
+	} else if(utype.value=="yzj"){
+	   sendurl='{{ urlfor "PrometheusAlertController.PrometheusAlert"}}?type='+utype.value+'&tpl='+uname.value+'&yzjurl='+upurl.value;
+	} else if(utype.value=="fsapp"){
+	   sendurl='{{ urlfor "PrometheusAlertController.PrometheusAlert"}}?type='+utype.value+'&tpl='+uname.value+'&at='+upat.value;
+	} else if(utype.value=="webhook"){
+	   sendurl='{{ urlfor "PrometheusAlertController.PrometheusAlert"}}?type='+utype.value+'&tpl='+uname.value+'&webhookurl='+upurl.value+'&webhookContentType='+ucontentType.value;
+	} else if(utype.value=="email"){
+	   sendurl='{{ urlfor "PrometheusAlertController.PrometheusAlert"}}?type='+utype.value+'&tpl='+uname.value+'&email='+upurl.value;
+	} else if(utype.value=="rl"){
+	   sendurl='{{ urlfor "PrometheusAlertController.PrometheusAlert"}}?type='+utype.value+'&tpl='+uname.value+'&groupid='+upurl.value;
+	} else if(utype.value=="workwechat"){
+	   sendurl='{{ urlfor "PrometheusAlertController.PrometheusAlert"}}?type='+utype.value+'&tpl='+uname.value+'&wxuser='+upurl.value+'&wxparty='+upparty.value+'&wxtag='+uptag.value;
+	} else if(utype.value=="kafka"){
+		sendurl='{{ urlfor "PrometheusAlertController.PrometheusAlert"}}?type='+utype.value+'&tpl='+uname.value;
+	} else{
+	   sendurl='{{ urlfor "PrometheusAlertController.PrometheusAlert"}}?type='+utype.value+'&tpl='+uname.value+'&phone='+upurl.value;
+	}
+	if (upjson.value.length==0){
+		alert('消息协议JSON内容不能为空');
+	}else{
+		$.ajax({
+			url: sendurl,
+			async: false,
+			type: "post",
+			data: upjson.value,
+			success: function (data, status) {
+				alert(data);
+			},
+            error: function() {
+                alert("一键发送测试失败，请检查通道设置、JSON 报文格式及服务端配置。");
+            }
+		});
+		
+	};
+}
+</script>
+{{template "jshtml"}}

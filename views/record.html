@@ -1,0 +1,278 @@
+{{template "main" .}}
+  <!-- Navbar -->
+  <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <!-- Left navbar links -->
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+      </li>
+      <li class="nav-item d-none d-sm-inline-block">
+        <a href="/record" class="nav-link">告警管理</a>
+      </li>
+    </ul>
+  </nav>
+  <!-- /.navbar -->
+
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+    <section class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1>告警记录查询</h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+				<a href="javascript:if(confirm('确实要清空所有记录吗?清空后无法恢复'))location='/record/clean'" class="btn btn-danger">
+					<i class="fas fa-trash-alt"></i>  清空记录
+				</a>
+            </ol>
+          </div>
+        </div>
+      </div><!-- /.container-fluid -->
+    </section>
+
+    <!-- Main content -->
+    <section class="content">
+
+      <!-- Default box -->
+      <div class="card">
+        <div class="card-header bg-navy">
+          <h3 class="card-title"><i class="fas fa-history"></i> 全通路告警收发记录</h3>
+          <div class="card-tools">
+            <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Collapse">
+              <i class="fas fa-minus text-white"></i>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <!-- 筛选控制栏 -->
+          <div class="row mb-3">
+            <div class="col-md-3 col-sm-6 mb-2">
+              <div class="input-group input-group-sm">
+                <div class="input-group-prepend">
+                  <span class="input-group-text bg-light">消息来源</span>
+                </div>
+                <select class="form-control" id="filter-source">
+                  <option value="">全部 (All)</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-2">
+              <div class="input-group input-group-sm">
+                <div class="input-group-prepend">
+                  <span class="input-group-text bg-light">转发渠道</span>
+                </div>
+                <select class="form-control" id="filter-channel">
+                  <option value="">全部 (All)</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6 mb-2">
+              <div class="input-group input-group-sm">
+                <div class="input-group-prepend">
+                  <span class="input-group-text bg-light">发送状态</span>
+                </div>
+                <select class="form-control" id="filter-status">
+                  <option value="">全部 (All)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table id="recordTable" class="table table-bordered table-hover" style="width:100%;">
+              <thead>
+              <tr class="bg-light text-center">
+				<th style="width: 150px;">记录时间</th>
+				<th style="width: 100px;">消息来源</th>
+				<th style="width: 100px;">转发渠道</th>
+				<th style="width: 100px;">发送状态</th>
+				<th>告警消息摘要</th>
+				<th>原始消息 (Payload)</th>
+				<th>通道响应结果</th>
+              </tr>
+              </thead>
+              <tbody>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <!-- /.card-body -->
+      </div>
+      <!-- /.card -->
+
+    </section>
+    <!-- /.content -->
+  </div>
+  <!-- /.content-wrapper -->
+
+  <!-- Modal for viewing full content -->
+  <div class="modal fade" id="contentModal" tabindex="-1" role="dialog" aria-labelledby="contentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header bg-navy">
+          <h5 class="modal-title" id="contentModalLabel">内容详情</h5>
+          <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body" style="padding: 0;">
+          <pre id="modalContentBody" style="background-color: #1e1e1e; color: #d4d4d4; padding: 20px; margin: 0; border-radius: 0 0 5px 5px; max-height: 550px; overflow-y: auto; white-space: pre-wrap; word-wrap: break-word; font-family: 'Courier New', Courier, monospace; font-size: 14px;"></pre>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+{{template "endhtml"}}
+<script>
+  $(function () {
+    $("#recordTable").DataTable({
+      "processing": true,
+      "serverSide": true,
+      "ajax": {
+          "url": "/record/data",
+          "type": "GET",
+          "data": function (d) {
+              d.source = $('#filter-source').val();
+              d.channel = $('#filter-channel').val();
+              d.status = $('#filter-status').val();
+          }
+      },
+      "columns": [
+          { "data": "Time", "render": function(data) {
+              return '<span class="badge badge-warning p-2"><i class="far fa-clock"></i> ' + (data || '') + '</span>';
+          }},
+          { "data": "Source", "render": function(data) {
+              return '<span class="badge badge-primary p-2" style="font-size: 13px;">' + (data || '') + '</span>';
+          }},
+          { "data": "Channel", "render": function(data) {
+              return '<span class="badge badge-info p-2" style="font-size: 13px;">' + (data || '') + '</span>';
+          }},
+          { "data": "Status", "render": function(data) {
+              if (data === "success") {
+                  return '<span class="badge badge-success p-2" style="font-size: 13px;"><i class="fas fa-check-circle"></i> 成功</span>';
+              } else if (data === "failed") {
+                  return '<span class="badge badge-danger p-2" style="font-size: 13px;"><i class="fas fa-times-circle"></i> 失败</span>';
+              } else if (data === "firing") {
+                  return '<span class="badge badge-danger p-2" style="font-size: 13px;"><i class="fas fa-bell"></i> 告警</span>';
+              } else if (data === "resolved") {
+                  return '<span class="badge badge-success p-2" style="font-size: 13px;"><i class="fas fa-check"></i> 恢复</span>';
+              } else {
+                  return '<span class="badge badge-secondary p-2" style="font-size: 13px;">' + (data || '') + '</span>';
+              }
+          }},
+          { "data": "Summary", "render": function(data) {
+              var safeData = (data || '').replace(/</g, "&lt;").replace(/>/g, "&gt;");
+              return '<textarea class="content-data" style="display:none;">' + safeData + '</textarea>' +
+                     '<button class="btn btn-xs btn-outline-info view-btn" data-title="告警摘要" style="margin-right: 5px;"><i class="fas fa-eye"></i> 查看</button>' +
+                     '<span class="text-muted">' + safeData + '</span>';
+          }},
+          { "data": "OriginalPayload", "render": function(data) {
+              var safeData = (data || '').replace(/</g, "&lt;").replace(/>/g, "&gt;");
+              return '<textarea class="content-data" style="display:none;">' + safeData + '</textarea>' +
+                     '<button class="btn btn-xs btn-outline-secondary view-btn" data-title="原始消息 (Original Payload)" style="margin-right: 5px;"><i class="fas fa-code"></i> 源码</button>' +
+                     '<span class="text-muted">' + safeData + '</span>';
+          }},
+          { "data": "Result", "render": function(data) {
+              var safeData = (data || '').replace(/</g, "&lt;").replace(/>/g, "&gt;");
+              if (data) {
+                  return '<textarea class="content-data" style="display:none;">' + safeData + '</textarea>' +
+                         '<button class="btn btn-xs btn-outline-primary view-btn" data-title="通道响应结果" style="margin-right: 5px;"><i class="fas fa-terminal"></i> 响应</button>' +
+                         '<span class="text-muted">' + safeData + '</span>';
+              } else {
+                  return '<span class="text-muted">-</span>';
+              }
+          }}
+      ],
+      "columnDefs": [
+          { "targets": [0, 1, 2, 3], "className": "text-center align-middle" },
+          { "targets": 4, "className": "align-middle text-left", "createdCell": function (td, cellData, rowData, row, col) {
+              $(td).css({
+                  "max-width": "250px",
+                  "overflow": "hidden",
+                  "text-overflow": "ellipsis",
+                  "white-space": "nowrap"
+              });
+          }},
+          { "targets": [5, 6], "className": "align-middle text-left", "createdCell": function (td, cellData, rowData, row, col) {
+              $(td).css({
+                  "max-width": "200px",
+                  "overflow": "hidden",
+                  "text-overflow": "ellipsis",
+                  "white-space": "nowrap"
+              });
+          }}
+      ],
+      "responsive": false, 
+      "lengthChange": true, 
+      "autoWidth": false,
+      "pageLength": 10,
+      "ordering": false,
+      "language": {
+         "search": "全局搜索:",
+         "lengthMenu": "每页显示 _MENU_ 条记录",
+         "zeroRecords": "没有找到记录",
+         "info": "第 _PAGE_ 页 (总共 _PAGES_ 页，共 _TOTAL_ 条记录)",
+         "infoEmpty": "无记录可用",
+         "infoFiltered": "(从 _MAX_ 条记录中过滤)",
+         "paginate": {
+            "first": "首页",
+            "previous": "上一页",
+            "next": "下一页",
+            "last": "末页"
+         }
+      }
+    });
+
+    // 加载下拉框选项数据
+    $.get("/record/filters", function(data) {
+        if (data.sources) {
+            data.sources.forEach(function(item) {
+                $('#filter-source').append(new Option(item.text, item.value));
+            });
+        }
+        if (data.channels) {
+            data.channels.forEach(function(item) {
+                $('#filter-channel').append(new Option(item.text, item.value));
+            });
+        }
+        if (data.statuses) {
+            data.statuses.forEach(function(item) {
+                $('#filter-status').append(new Option(item.text, item.value));
+            });
+        }
+    });
+
+    // 监听筛选事件
+    $('#filter-source, #filter-channel, #filter-status').on('change', function() {
+        $('#recordTable').DataTable().ajax.reload();
+    });
+
+    // Handle full content view modal
+    $(document).on('click', '.view-btn', function() {
+        var title = $(this).attr('data-title');
+        var content = $(this).siblings('.content-data').val() || '';
+        $('#contentModalLabel').html(title);
+        
+        // Beautiful JSON formatting if content is a valid JSON string
+        var cleanContent = content.trim();
+        if (cleanContent.startsWith('{') || cleanContent.startsWith('[')) {
+            try {
+                var parsed = JSON.parse(cleanContent);
+                $('#modalContentBody').text(JSON.stringify(parsed, null, 4));
+            } catch (e) {
+                $('#modalContentBody').text(content);
+            }
+        } else {
+            $('#modalContentBody').text(content);
+        }
+        $('#contentModal').modal('show');
+    });
+  });
+</script>
+{{template "jshtml"}}
