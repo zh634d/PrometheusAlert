@@ -32,7 +32,6 @@ type DashboardJson struct {
 	Prometheus      int `json:"prometheus"`
 	Prometheusalert int `json:"prometheusalert"`
 	Aliyun          int `json:"prometheusalert"`
-	YunZhiJia       int `json:"yunzhijia"`
 	LanXin          int `json:"lanxin"`
 }
 
