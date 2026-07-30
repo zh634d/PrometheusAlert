@@ -32,6 +32,10 @@ func (c *MainController) AlertTest() {
 		yzjtext := "[PrometheusAlert](https://github.com/feiyu563/PrometheusAlert)\n" + "测试告警\n" + "告警级别：测试\n" + "PrometheusAlert"
 		ret := PostToYunZhiJia(yzjtext, beego.AppConfig.String("yzjurl"), logsign)
 		c.Data["json"] = ret
+	case "lx":
+		lxtext := "[PrometheusAlert](https://github.com/feiyu563/PrometheusAlert)\n" + "测试告警\n" + "告警级别：测试\n" + "PrometheusAlert"
+		ret := PostToLanXin(lxtext, beego.AppConfig.String("lxurl"), logsign)
+		c.Data["json"] = ret
 	case "txdx":
 		MobileMessage := "PrometheusAlertCenter测试告警"
 		ret := PostTXmessage(MobileMessage, beego.AppConfig.String("defaultphone"), logsign)
