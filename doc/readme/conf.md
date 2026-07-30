@@ -288,6 +288,12 @@ FEISHU_APPSECRET=xxxxxxxxxxxxxxxxxxxxxx
 AT_USER_ID="xxxxxxxx"
 
 
+#---------------------↓云之家接口-----------------------
+#是否开启云之家告警通道,可同时开始多个通道0为关闭,1为开启
+open-yunzhijia=1
+#默认云之家机器人地址
+yzjurl=https://www.yunzhijia.com/gateway/robot/webhook/send?yzjtype=0&...
+
 #---------------------↓告警组-----------------------
 # 有其他新增的配置段，请放在告警组的上面
 # 暂时仅针对 PrometheusContronller 中的 /prometheus/alert 路由

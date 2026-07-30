@@ -1,0 +1,223 @@
+---
+# ============ ConfigMap ============
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-alert-conf
+  namespace: monitoring
+data:
+  app.conf: |
+    #---------------------↓全局配置-----------------------
+    appname = PrometheusAlert
+    login_user=prometheusalert
+    login_password=prometheusalert
+    httpaddr = "0.0.0.0"
+    httpport = 8080
+    runmode = prod
+    copyrequestbody = true
+    title=PrometheusAlert
+    logourl=https://raw.githubusercontent.com/feiyu563/PrometheusAlert/master/doc/images/alert-center.png
+    rlogourl=https://raw.githubusercontent.com/feiyu563/PrometheusAlert/master/doc/images/alert-center.png
+    messagelevel=3
+    phonecalllevel=4
+    defaultphone=xxxxxxxx
+    phonecallresolved=0
+    logtype=file
+    logpath=logs/prometheusalertcenter.log
+    prometheus_cst_time=0
+    db_driver=sqlite3
+    AlertRecord=1
+    RecordLive=0
+    RecordLiveDay=7
+    open-hotreload=0
+
+    #---------------------↓webhook-----------------------
+    open-dingding=1
+    ddurl=https://oapi.dingtalk.com/robot/send?access_token=xxxxx
+    dd_isatall=1
+    open-dingding-secret=0
+
+    open-weixin=1
+    wxurl=https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxxxx
+
+    open-feishu=1
+    fsurl=https://open.feishu.cn/open-apis/bot/hook/xxxxxxxxx
+
+    #---------------------↓云之家-----------------------
+    open-yunzhijia=1
+    yzjurl=https://www.yunzhijia.com/gateway/robot/webhook/send?yzjtype=0&your_token
+
+    #---------------------↓邮件配置-----------------------
+    open-email=0
+    Email_host=smtp.qq.com
+    Email_port=465
+    Email_user=xxxxxxx@qq.com
+    Email_password=xxxxxx
+    Email_title=运维告警
+    Default_emails=xxxxx@qq.com
+
+    #---------------------↓kafka-----------------------
+    open-kafka=0
+    kafka_server = 127.0.0.1:9092
+    kafka_topic = devops
+    kafka_key = PrometheusAlert
+
+    #---------------------↓告警组-----------------------
+    open-alertgroup=0
+
+  user.csv: |
+    2026-01-01,13800000001,小张,13900000001,备用联系人小陈,13900000002
+    2026-01-02,13800000002,小李,13900000001,备用联系人小陈,13900000002
+    2026-01-03,13800000003,小王,13900000001,备用联系人小陈,13900000002
+
+---
+# ============ Secret (敏感配置) ============
+apiVersion: v1
+kind: Secret
+metadata:
+  name: prometheus-alert-secret
+  namespace: monitoring
+type: Opaque
+stringData:
+  # 阿里云短信/电话 (按需填写)
+  ALY_DX_AccessKeyId: "your-access-key-id"
+  ALY_DX_AccessSecret: "your-access-secret"
+  # 腾讯云短信/电话
+  TXY_DX_appkey: "your-tx-appkey"
+  # Telegram
+  TG_TOKEN: "your-tg-token"
+  # 企业微信应用
+  WorkWechat_AgentSecret: "your-workwechat-secret"
+
+---
+# ============ Deployment ============
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus-alert
+  namespace: monitoring
+  labels:
+    app: prometheus-alert
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prometheus-alert
+  template:
+    metadata:
+      labels:
+        app: prometheus-alert
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      containers:
+      - name: prometheus-alert
+        image: registry.cn-hangzhou.aliyuncs.com/floa/prometheus-alert:yzj
+        imagePullPolicy: Always
+        env:
+        - name: TZ
+          value: "Asia/Shanghai"
+        ports:
+        - containerPort: 8080
+          name: http
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        volumeMounts:
+        - name: config-volume
+          mountPath: /app/conf/app.conf
+          subPath: app.conf
+        - name: config-volume
+          mountPath: /app/user.csv
+          subPath: user.csv
+        - name: data-volume
+          mountPath: /app/db
+        - name: log-volume
+          mountPath: /app/logs
+      volumes:
+      - name: config-volume
+        configMap:
+          name: prometheus-alert-conf
+          items:
+          - key: app.conf
+            path: app.conf
+          - key: user.csv
+            path: user.csv
+      - name: data-volume
+        persistentVolumeClaim:
+          claimName: prometheus-alert-data
+      - name: log-volume
+        emptyDir: {}
+
+---
+# ============ PVC ============
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: prometheus-alert-data
+  namespace: monitoring
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+
+---
+# ============ Service ============
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus-alert
+  namespace: monitoring
+  labels:
+    app: prometheus-alert
+spec:
+  type: NodePort
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+    nodePort: 30080
+  selector:
+    app: prometheus-alert
+
+---
+# ============ Ingress (可选) ============
+# apiVersion: networking.k8s.io/v1
+# kind: Ingress
+# metadata:
+#   name: prometheus-alert
+#   namespace: monitoring
+#   annotations:
+#     nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+# spec:
+#   ingressClassName: nginx
+#   rules:
+#   - host: alert.example.com
+#     http:
+#       paths:
+#       - path: /
+#         pathType: Prefix
+#         backend:
+#           service:
+#             name: prometheus-alert
+#             port:
+#               number: 8080

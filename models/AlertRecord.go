@@ -112,6 +112,10 @@ func AddRecord(source, channel, status, result, summary, originalContent string)
 				// 6. 阿里云的部分 JSON HTTP API 如果透传，可能包含 Code: "OK"
 				hasKnownCode = true
 				isSuccess = (val == "OK")
+			} else if val, ok := respMap["errCode"].(float64); ok {
+				// 7. 云之家 (errCode: 0)
+				hasKnownCode = true
+				isSuccess = (val == 0)
 			}
 
 			if hasKnownCode {
@@ -198,6 +202,8 @@ func GetChannelName(key string) string {
 		return "企业微信应用"
 	case "fs":
 		return "飞书"
+	case "yzj":
+		return "云之家"
 	case "webhook":
 		return "WebHook"
 	case "txdx":

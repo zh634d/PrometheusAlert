@@ -1,0 +1,72 @@
+version: "3.8"
+
+services:
+  prometheus-alert:
+    image: registry.cn-hangzhou.aliyuncs.com/floa/prometheus-alert:yzj
+    container_name: prometheus-alert
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      TZ: Asia/Shanghai
+      # --- 基础配置 ---
+      PA_LOGIN_USER: prometheusalert
+      PA_LOGIN_PASSWORD: prometheusalert
+      PA_TITLE: PrometheusAlert
+      # --- 告警通道开关 (1=开启, 0=关闭) ---
+      PA_OPEN_DINGDING: "1"
+      PA_OPEN_WEIXIN: "1"
+      PA_OPEN_FEISHU: "1"
+      PA_OPEN_YUNZHIJIA: "1"
+      # --- 云之家配置 ---
+      PA_YZJURL: https://www.yunzhijia.com/gateway/robot/webhook/send?yzjtype=0&your_token
+      # --- 钉钉配置 ---
+      PA_DDURL: https://oapi.dingtalk.com/robot/send?access_token=your_token
+      PA_DD_ISATALL: "1"
+      # --- 企业微信配置 ---
+      PA_WXURL: https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=your_key
+      # --- 飞书配置 ---
+      PA_FSURL: https://open.feishu.cn/open-apis/bot/hook/your_hook
+      # --- 告警记录 ---
+      PA_ALERTRECORD: "1"
+      PA_RECORDELIVE: "0"
+      # --- 数据库 (默认 sqlite3, 如需 mysql 请取消注释) ---
+      PA_DB_DRIVER: sqlite3
+      # PA_DB_HOST: mysql
+      # PA_DB_PORT: "3306"
+      # PA_DB_USER: root
+      # PA_DB_PASSWORD: root
+      # PA_DB_NAME: prometheusalert
+    volumes:
+      - alert-data:/app/db
+      - alert-logs:/app/logs
+      - ./conf/app.conf:/app/conf/app.conf
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # --- 如需 MySQL, 取消下面注释 ---
+  # mysql:
+  #   image: mysql:8.0
+  #   container_name: prometheus-alert-mysql
+  #   restart: always
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: root
+  #     MYSQL_DATABASE: prometheusalert
+  #   volumes:
+  #     - mysql-data:/var/lib/mysql
+  #   ports:
+  #     - "3306:3306"
+
+volumes:
+  alert-data:
+  alert-logs:
+  # mysql-data:

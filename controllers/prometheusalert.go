@@ -62,6 +62,7 @@ type PrometheusAlertMsg struct {
 	Ddurl              string
 	Wxurl              string
 	Fsurl              string
+	Yzjurl             string
 	Phone              string
 	WebHookUrl         string
 	ToUser             string
@@ -119,6 +120,7 @@ func (c *PrometheusAlertController) PrometheusAlert() {
 	pMsg.Ddurl = checkURL(agMap["ddurl"], c.Input().Get("ddurl"), beego.AppConfig.String("ddurl"))
 	pMsg.Wxurl = checkURL(agMap["wxurl"], c.Input().Get("wxurl"), beego.AppConfig.String("wxurl"))
 	pMsg.Fsurl = checkURL(agMap["fsurl"], c.Input().Get("fsurl"), beego.AppConfig.String("fsurl"))
+	pMsg.Yzjurl = checkURL(agMap["yzjurl"], c.Input().Get("yzjurl"), beego.AppConfig.String("yzjurl"))
 	pMsg.Email = checkURL(agMap["email"], c.Input().Get("email"), beego.AppConfig.String("email"))
 	pMsg.GroupId = checkURL(agMap["groupid"], c.Input().Get("groupid"), beego.AppConfig.String("BDRL_ID"))
 
@@ -173,6 +175,10 @@ func (c *PrometheusAlertController) PrometheusAlert() {
 			case "fs":
 				if pMsg.Fsurl == "" || pMsg.Fsurl == beego.AppConfig.String("fsurl") {
 					pMsg.Fsurl = targetUrl
+				}
+			case "yzj":
+				if pMsg.Yzjurl == "" || pMsg.Yzjurl == beego.AppConfig.String("yzjurl") {
+					pMsg.Yzjurl = targetUrl
 				}
 			case "webhook":
 				if pMsg.WebHookUrl == "" {
@@ -431,6 +437,9 @@ func AlertRouterSet(xalert map[string]interface{}, PMsg PrometheusAlertMsg, Tpl 
 			case "fs":
 				PMsg.Fsurl = router_value.UrlOrPhone
 				PMsg.AtSomeOne = atSomeOne
+			//云之家渠道
+			case "yzj":
+				PMsg.Yzjurl = router_value.UrlOrPhone
 			//Webhook渠道
 			case "webhook":
 				PMsg.WebHookUrl = router_value.UrlOrPhone
@@ -544,6 +553,17 @@ func SendMessagePrometheusAlert(message string, pmsg *PrometheusAlertMsg, logsig
 		} else {
 			for _, url := range Fsurl {
 				ReturnMsg += PostToFS(Title, message, url, pmsg.AtSomeOne, logsign)
+			}
+		}
+
+	//云之家渠道
+	case "yzj":
+		Yzjurl := strings.Split(pmsg.Yzjurl, ",")
+		if pmsg.RoundRobin == "true" {
+			ReturnMsg += PostToYunZhiJia(message, DoBalance(Yzjurl), logsign)
+		} else {
+			for _, url := range Yzjurl {
+				ReturnMsg += PostToYunZhiJia(message, url, logsign)
 			}
 		}
 
