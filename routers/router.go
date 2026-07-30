@@ -63,7 +63,6 @@ func init() {
 	beego.Router("/gitlab/weixin", &controllers.GitlabController{}, "post:GitlabWeixin")
 	beego.Router("/gitlab/dingding", &controllers.GitlabController{}, "post:GitlabDingding")
 	beego.Router("/gitlab/feishu", &controllers.GitlabController{}, "post:GitlabFeishu")
-	beego.Router("/gitlab/yzj", &controllers.GitlabController{}, "post:GitlabYzj")
 
 	// hotreload
 	beego.Router("/-/reload", &controllers.ConfigController{}, "post:Reload")

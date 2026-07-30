@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	tmplhtml "html/template"
 	"regexp"
+	"strconv"
 	"strings"
 	"text/template"
 	"time"
@@ -63,6 +64,7 @@ type PrometheusAlertMsg struct {
 	Wxurl              string
 	Fsurl              string
 	Yzjurl             string
+	Lxurl              string
 	Phone              string
 	WebHookUrl         string
 	ToUser             string
@@ -121,6 +123,7 @@ func (c *PrometheusAlertController) PrometheusAlert() {
 	pMsg.Wxurl = checkURL(agMap["wxurl"], c.Input().Get("wxurl"), beego.AppConfig.String("wxurl"))
 	pMsg.Fsurl = checkURL(agMap["fsurl"], c.Input().Get("fsurl"), beego.AppConfig.String("fsurl"))
 	pMsg.Yzjurl = checkURL(agMap["yzjurl"], c.Input().Get("yzjurl"), beego.AppConfig.String("yzjurl"))
+	pMsg.Lxurl = checkURL(agMap["lxurl"], c.Input().Get("lxurl"), beego.AppConfig.String("lxurl"))
 	pMsg.Email = checkURL(agMap["email"], c.Input().Get("email"), beego.AppConfig.String("email"))
 	pMsg.GroupId = checkURL(agMap["groupid"], c.Input().Get("groupid"), beego.AppConfig.String("BDRL_ID"))
 
@@ -179,6 +182,10 @@ func (c *PrometheusAlertController) PrometheusAlert() {
 			case "yzj":
 				if pMsg.Yzjurl == "" || pMsg.Yzjurl == beego.AppConfig.String("yzjurl") {
 					pMsg.Yzjurl = targetUrl
+				}
+			case "lx":
+				if pMsg.Lxurl == "" || pMsg.Lxurl == beego.AppConfig.String("lxurl") {
+					pMsg.Lxurl = targetUrl
 				}
 			case "webhook":
 				if pMsg.WebHookUrl == "" {
@@ -440,6 +447,9 @@ func AlertRouterSet(xalert map[string]interface{}, PMsg PrometheusAlertMsg, Tpl 
 			//云之家渠道
 			case "yzj":
 				PMsg.Yzjurl = router_value.UrlOrPhone
+			//蓝信渠道
+			case "lx":
+				PMsg.Lxurl = router_value.UrlOrPhone
 			//Webhook渠道
 			case "webhook":
 				PMsg.WebHookUrl = router_value.UrlOrPhone
@@ -558,12 +568,29 @@ func SendMessagePrometheusAlert(message string, pmsg *PrometheusAlertMsg, logsig
 
 	//云之家渠道
 	case "yzj":
+		logs.Info(logsign, "[sender] [yzj] Yzjurl:", pmsg.Yzjurl, "| RoundRobin:", pmsg.RoundRobin, "| Message length:", len(message))
 		Yzjurl := strings.Split(pmsg.Yzjurl, ",")
+		logs.Info(logsign, "[sender] [yzj] Total webhook URLs:", len(Yzjurl))
 		if pmsg.RoundRobin == "true" {
-			ReturnMsg += PostToYunZhiJia(message, DoBalance(Yzjurl), logsign)
+			balancedUrl := DoBalance(Yzjurl)
+			logs.Info(logsign, "[sender] [yzj] RoundRobin selected URL:", balancedUrl)
+			ReturnMsg += PostToYunZhiJia(message, balancedUrl, logsign)
 		} else {
-			for _, url := range Yzjurl {
+			for i, url := range Yzjurl {
+				logs.Info(logsign, "[sender] [yzj] Sending to URL #"+strconv.Itoa(i+1)+":", url)
 				ReturnMsg += PostToYunZhiJia(message, url, logsign)
+			}
+		}
+		logs.Info(logsign, "[sender] [yzj] Channel completed. ReturnMsg:", ReturnMsg)
+
+	//蓝信渠道
+	case "lx":
+		Lxurl := strings.Split(pmsg.Lxurl, ",")
+		if pmsg.RoundRobin == "true" {
+			ReturnMsg += PostToLanXin(message, DoBalance(Lxurl), logsign)
+		} else {
+			for _, url := range Lxurl {
+				ReturnMsg += PostToLanXin(message, url, logsign)
 			}
 		}
 

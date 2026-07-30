@@ -204,6 +204,8 @@ func GetChannelName(key string) string {
 		return "飞书"
 	case "yzj":
 		return "云之家"
+	case "lx":
+		return "蓝信"
 	case "webhook":
 		return "WebHook"
 	case "txdx":

@@ -96,7 +96,8 @@
 					<option value="workwechat" {{if eq .Template.Tpltype "workwechat"}}selected="selected"{{end}}>企业微信应用</option>
 					<option value="fs" {{if eq .Template.Tpltype "fs"}}selected="selected"{{end}}>飞书</option>
 					<option value="yzj" {{if eq .Template.Tpltype "yzj"}}selected="selected"{{end}}>云之家</option>
-					<option value="webhook" {{if eq .Template.Tpltype "webhook"}}selected="selected"{{end}}>WebHook</option>
+				<option value="lx" {{if eq .Template.Tpltype "lx"}}selected="selected"{{end}}>蓝信</option>
+				<option value="webhook" {{if eq .Template.Tpltype "webhook"}}selected="selected"{{end}}>WebHook</option>
 					<option value="txdx" {{if eq .Template.Tpltype "txdx"}}selected="selected"{{end}}>腾讯云短信</option>
 					<option value="txdh" {{if eq .Template.Tpltype "txdh"}}selected="selected"{{end}}>腾讯云电话</option>
 					<option value="alydx" {{if eq .Template.Tpltype "alydx"}}selected="selected"{{end}}>阿里云短信</option>
@@ -253,6 +254,13 @@ function typeChange(){
 	document.getElementById("Party").style.display="none";
 	document.getElementById("Tag").style.display="none";
     document.getElementById("divContentType").style.display="none";
+ } else if(typeSelect=="lx"){
+	typeStr.innerText="蓝信webhook机器人地址";
+	document.getElementById("Purl").style.display="";
+	document.getElementById("Pat").style.display="none";
+	document.getElementById("Party").style.display="none";
+	document.getElementById("Tag").style.display="none";
+    document.getElementById("divContentType").style.display="none";
  } else if(typeSelect=="fsapp"){
 	typeStr.innerText="飞书 用户open_id、user_id、union_ids、部门open_department_id";
 	document.getElementById("Purl").style.display="none";
@@ -364,6 +372,8 @@ function sendtest(){
 	   sendurl='{{ urlfor "PrometheusAlertController.PrometheusAlert"}}?type='+utype.value+'&tpl='+uname.value+'&fsurl='+upurl.value+'&at='+upat.value;
 	} else if(utype.value=="yzj"){
 	   sendurl='{{ urlfor "PrometheusAlertController.PrometheusAlert"}}?type='+utype.value+'&tpl='+uname.value+'&yzjurl='+upurl.value;
+	} else if(utype.value=="lx"){
+	   sendurl='{{ urlfor "PrometheusAlertController.PrometheusAlert"}}?type='+utype.value+'&tpl='+uname.value+'&lxurl='+upurl.value;
 	} else if(utype.value=="fsapp"){
 	   sendurl='{{ urlfor "PrometheusAlertController.PrometheusAlert"}}?type='+utype.value+'&tpl='+uname.value+'&at='+upat.value;
 	} else if(utype.value=="webhook"){
