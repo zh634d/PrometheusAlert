@@ -18,8 +18,11 @@ services:
       PA_OPEN_WEIXIN: "1"
       PA_OPEN_FEISHU: "1"
       PA_OPEN_YUNZHIJIA: "1"
+      PA_OPEN_LANXIN: "1"
       # --- 云之家配置 ---
       PA_YZJURL: https://www.yunzhijia.com/gateway/robot/webhook/send?yzjtype=0&your_token
+      # --- 蓝信配置 ---
+      PA_LXURL: https://apigw-example.domain/v1/bot/hook/messages/create?hook_token=xxxxx
       # --- 钉钉配置 ---
       PA_DDURL: https://oapi.dingtalk.com/robot/send?access_token=your_token
       PA_DD_ISATALL: "1"
