@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "prometheus-alert": {
+      "command": "/Users/anmi/Desktop/金万维/PrometheusAlert/mcp/prometheus-alert-mcp",
+      "args": [
+        "-mode", "stdio",
+        "-conf", "/Users/anmi/Desktop/金万维/PrometheusAlert/conf/app.conf"
+      ]
+    }
+  }
+}
