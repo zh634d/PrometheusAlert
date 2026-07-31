@@ -4,6 +4,7 @@ import (
 	"PrometheusAlert/models"
 	"bytes"
 	"encoding/json"
+	"fmt"
 	tmplhtml "html/template"
 	"regexp"
 	"strconv"
@@ -108,9 +109,24 @@ func (c *PrometheusAlertController) PrometheusAlert() {
 		AliyunAlertJson.Timestamp = c.Input().Get("timestamp")
 		p_json = AliyunAlertJson
 	} else {
-		json.Unmarshal(c.Ctx.Input.RequestBody, &p_json)
+		logs.Info(logsign, "[webhook] [body-debug] RequestBody length:", len(c.Ctx.Input.RequestBody))
+		if err := json.Unmarshal(c.Ctx.Input.RequestBody, &p_json); err != nil {
+			logs.Error(logsign, "[webhook] [parse-error] p_json unmarshal failed:", err, "| BodyLength:", len(c.Ctx.Input.RequestBody))
+		}
 		//针对prometheus的消息特殊处理
-		json.Unmarshal(c.Ctx.Input.RequestBody, &p_alertmanager_json)
+		if err := json.Unmarshal(c.Ctx.Input.RequestBody, &p_alertmanager_json); err != nil {
+			logs.Error(logsign, "[webhook] [parse-error] p_alertmanager_json unmarshal failed:", err, "| BodyLength:", len(c.Ctx.Input.RequestBody))
+		} else {
+			logs.Info(logsign, "[webhook] [parse-ok] p_alertmanager_json keys:", len(p_alertmanager_json))
+			if alertsRaw, exists := p_alertmanager_json["alerts"]; exists {
+				logs.Info(logsign, "[webhook] [parse-debug] alerts type:", fmt.Sprintf("%T", alertsRaw))
+			} else {
+				logs.Error(logsign, "[webhook] [parse-error] 'alerts' key not found in parsed JSON! Available keys:")
+				for k := range p_alertmanager_json {
+					logs.Error(logsign, "[webhook] [parse-debug]   key:", k)
+				}
+			}
+		}
 	}
 
 	var agMap map[string]string
@@ -233,7 +249,10 @@ func (c *PrometheusAlertController) PrometheusAlert() {
 				//刷新告警路由AlertRouter
 				GlobalAlertRouter, _ = models.GetAllAlertRouter(query)
 			}
-			Alerts_Value, _ := p_alertmanager_json["alerts"].([]interface{})
+			Alerts_Value, ok := p_alertmanager_json["alerts"].([]interface{})
+			if !ok {
+				logs.Error(logsign, "[webhook] [type-assertion-failed] alerts type:", fmt.Sprintf("%T", p_alertmanager_json["alerts"]), "| map size:", len(p_alertmanager_json))
+			}
 			logs.Info(logsign, "[webhook] [processing] Start split and routing. Total alerts count:", len(Alerts_Value))
 			//拆分告警消息
 			for _, AlertValue := range Alerts_Value {
@@ -271,7 +290,8 @@ func (c *PrometheusAlertController) PrometheusAlert() {
 						message = SendMessagePrometheusAlert(msg, &Return_pMsg, logsign)
 						if beego.AppConfig.String("AlertRecord") == "1" {
 							status := "success"
-							if strings.Contains(message, "failed") || strings.Contains(message, "error") || strings.Contains(message, "错误") {
+							lowerMsg := strings.ToLower(message)
+							if strings.Contains(lowerMsg, "failed") || strings.Contains(lowerMsg, "error") || strings.Contains(message, "错误") || strings.Contains(lowerMsg, "refused") || strings.Contains(lowerMsg, "timeout") || strings.Contains(lowerMsg, "business error") || strings.Contains(lowerMsg, "http ") {
 								status = "failed"
 							}
 							models.AddRecord("Prometheus", Return_pMsg.Type, status, message, msg, string(c.Ctx.Input.RequestBody))
@@ -298,7 +318,7 @@ func (c *PrometheusAlertController) PrometheusAlert() {
 				message = SendMessagePrometheusAlert(msg, &pMsg, logsign)
 				if beego.AppConfig.String("AlertRecord") == "1" {
 					status := "success"
-					if strings.Contains(message, "failed") || strings.Contains(message, "error") || strings.Contains(message, "错误") {
+					if strings.Contains(message, "failed") || strings.Contains(message, "error") || strings.Contains(message, "错误") || strings.Contains(message, "refused") || strings.Contains(message, "timeout") || strings.Contains(message, "business error") || strings.Contains(message, "HTTP ") {
 						status = "failed"
 					}
 					models.AddRecord("Prometheus", pMsg.Type, status, message, msg, string(c.Ctx.Input.RequestBody))

@@ -12,3 +12,4 @@ old_delete/
 build/*
 .vscode/
 db/*.db
+PrometheusAlert_test
