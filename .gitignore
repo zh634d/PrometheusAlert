@@ -13,3 +13,4 @@ build/*
 .vscode/
 db/*.db
 PrometheusAlert_test
+mcp/prometheus-alert-mcp
