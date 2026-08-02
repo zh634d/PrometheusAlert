@@ -1,0 +1,43 @@
+FROM docker.1ms.run/golang:1.26-alpine AS builder
+
+WORKDIR $GOPATH/src/github.com/feiyu563/PrometheusAlert
+
+RUN apk update && \
+    apk add --no-cache gcc g++ sqlite-libs make git
+
+ENV GO111MODULE on
+
+ENV GOPROXY https://goproxy.cn,direct
+
+COPY . $GOPATH/src/github.com/feiyu563/PrometheusAlert
+
+RUN go build
+
+# -----------------------------------------------------------------------------
+# 无前端版本：不 COPY static 目录，仅保留告警处理所需文件
+FROM docker.1ms.run/alpine:3.18
+
+LABEL maintainer="guowei.zhang"
+LABEL description="PrometheusAlert (no-static) - 无 Web UI 前端资源，仅告警接收与分发"
+
+RUN apk update && \
+    apk add --no-cache tzdata && \
+    cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime && \
+    echo "Asia/Shanghai" > /etc/timezone && \
+	mkdir -p /app/logs && \
+    apk add --no-cache sqlite-libs curl sqlite
+
+WORKDIR /app
+
+COPY --from=builder /go/src/github.com/feiyu563/PrometheusAlert/PrometheusAlert .
+
+COPY db/PrometheusAlertDB.db /opt/PrometheusAlertDB.db
+
+COPY conf/app.conf conf/app.conf
+
+COPY db db
+
+# 注意：故意不 COPY static static，节省约 55MB 前端资源
+COPY views views
+
+ENTRYPOINT [ "/app/PrometheusAlert" ]

@@ -80,6 +80,16 @@ type PrometheusAlertMsg struct {
 	WebhookContentType string
 }
 
+// resolveDefaultTpl 在 tpl 参数为空时,按通道类型自动回退到 prometheus-{type} 模板
+// 例如 type=dd → prometheus-dd,type=yzj → prometheus-yzj
+// 若默认模板在 DB 中不存在,仍会走原有的"模板接口参数异常"错误
+func resolveDefaultTpl(tpl, alertType string) string {
+	if tpl == "" && alertType != "" {
+		return "prometheus-" + alertType
+	}
+	return tpl
+}
+
 func (c *PrometheusAlertController) PrometheusAlert() {
 	logsign := "[" + LogsSign() + "]"
 	var p_json interface{}
@@ -132,7 +142,11 @@ func (c *PrometheusAlertController) PrometheusAlert() {
 	var agMap map[string]string
 
 	pMsg.Type = c.Input().Get("type")
-	pMsg.Tpl = c.Input().Get("tpl")
+	originalTpl := c.Input().Get("tpl")
+	pMsg.Tpl = resolveDefaultTpl(originalTpl, pMsg.Type)
+	if originalTpl == "" && pMsg.Tpl != "" {
+		logs.Info(logsign, "[webhook] [default-tpl] tpl 参数为空,自动回退到默认模板:", pMsg.Tpl)
+	}
 
 	// 告警组适合处理以逗号分隔的多个值
 	pMsg.Ddurl = checkURL(agMap["ddurl"], c.Input().Get("ddurl"), beego.AppConfig.String("ddurl"))

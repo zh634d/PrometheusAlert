@@ -1,0 +1,81 @@
+version: "3.8"
+
+# ============================================================
+# PrometheusAlert no-static 镜像 Docker Compose 配置
+# 镜像大小: ~66MB (无前端 Web UI)
+# 适用场景: 纯告警转发,不需要 Web 管理界面
+# ============================================================
+
+services:
+  prometheus-alert:
+    # --- 构建配置 ---
+    # 使用 no-static Dockerfile 构建(不含 static/ 前端资源)
+    build:
+      context: .
+      dockerfile: Dockerfile.no-static
+    image: prometheus-alert:no-static
+    container_name: prometheus-alert
+    restart: always
+
+    # --- 网络 ---
+    ports:
+      - "8080:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    # --- 时区 ---
+    environment:
+      TZ: Asia/Shanghai
+
+    # --- 数据持久化 ---
+    # alert-data:  告警记录数据库(SQLite)
+    # alert-logs:  日志文件
+    volumes:
+      - alert-data:/app/db
+      - alert-logs:/app/logs
+      # -------------------------------------------------
+      # 方式 A: 挂载宿主机 app.conf (推荐用于生产)
+      # 修改 conf/app.conf 后需重启容器使配置生效
+      # (beego 在启动时读取配置,运行时修改不会生效)
+      # -------------------------------------------------
+      - ./conf/app.conf:/app/conf/app.conf
+      # -------------------------------------------------
+      # 方式 B: 不挂载,使用镜像内烘焙的 app.conf
+      # 注释掉上面一行即可,配置已 COPY 进镜像
+      # 修改配置需重建镜像: docker compose build && docker compose up -d
+      # -------------------------------------------------
+
+    # --- 健康检查 ---
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    # --- 日志限制 ---
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ============================================================
+  # 可选: MySQL 数据库 (默认使用内置 SQLite,如需 MySQL 取消注释)
+  # ============================================================
+  # mysql:
+  #   image: mysql:8.0
+  #   container_name: prometheus-alert-mysql
+  #   restart: always
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: changeme
+  #     MYSQL_DATABASE: prometheusalert
+  #   volumes:
+  #     - mysql-data:/var/lib/mysql
+  #   ports:
+  #     - "3306:3306"
+
+volumes:
+  alert-data:
+  alert-logs:
+  # mysql-data:
