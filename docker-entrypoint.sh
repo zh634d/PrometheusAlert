@@ -19,7 +19,8 @@ if env | grep -q '^PA_.\+=.\+'; then
         fi
         CONF_CONTENT=$(eval echo \${PA_${VAR_NAME}})
         echo "Config overridden from Environment variable, ${CONF_ITEM}=${CONF_CONTENT}."
-        sed -i -E "s@(${CONF_ITEM})(\ *=\ *).*@\1\2${CONF_CONTENT}@i" /app/conf/app.conf
+        # 用 sed + cat 代替 sed -i, 避免 bind-mount 上 rename 失败 (macOS "Resource busy")
+        sed -E "s@(${CONF_ITEM})(\ *=\ *).*@\1\2${CONF_CONTENT}@i" /app/conf/app.conf > /tmp/pa_conf_tmp && cat /tmp/pa_conf_tmp > /app/conf/app.conf && rm -f /tmp/pa_conf_tmp
     done
 fi
 

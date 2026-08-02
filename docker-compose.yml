@@ -2,11 +2,14 @@ version: "3.8"
 
 services:
   prometheus-alert:
-    image: registry.cn-hangzhou.aliyuncs.com/floa/prometheus-alert:yzj
+    build: .
+    image: prometheus-alert:mock-test
     container_name: prometheus-alert
     restart: always
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
-      - "8080:8080"
+      - "8082:8080"
     environment:
       TZ: Asia/Shanghai
       # --- 基础配置 ---
@@ -20,9 +23,9 @@ services:
       PA_OPEN_YUNZHIJIA: "1"
       PA_OPEN_LANXIN: "1"
       # --- 云之家配置 ---
-      PA_YZJURL: https://www.yunzhijia.com/gateway/robot/webhook/send?yzjtype=0&your_token
+      PA_YZJURL: http://host.docker.internal:9099/yzj-webhook
       # --- 蓝信配置 ---
-      PA_LXURL: https://apigw-example.domain/v1/bot/hook/messages/create?hook_token=xxxxx
+      PA_LXURL: http://host.docker.internal:9098/lanxin/webhook
       # --- 钉钉配置 ---
       PA_DDURL: https://oapi.dingtalk.com/robot/send?access_token=your_token
       PA_DD_ISATALL: "1"
@@ -33,6 +36,8 @@ services:
       # --- 告警记录 ---
       PA_ALERTRECORD: "1"
       PA_RECORDELIVE: "0"
+      # --- 日志 ---
+      PA_LOGTYPE: console
       # --- 数据库 (默认 sqlite3, 如需 mysql 请取消注释) ---
       PA_DB_DRIVER: sqlite3
       # PA_DB_HOST: mysql
@@ -43,7 +48,6 @@ services:
     volumes:
       - alert-data:/app/db
       - alert-logs:/app/logs
-      - ./conf/app.conf:/app/conf/app.conf
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 30s

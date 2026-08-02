@@ -51,9 +51,10 @@ func initDB() {
 }
 
 func main() {
-	mode := flag.String("mode", "stdio", "运行模式: stdio 或 http")
-	addr := flag.String("addr", ":9090", "HTTP 模式监听地址")
-	confPath := flag.String("conf", "conf/app.conf", "配置文件路径")
+	// 环境变量作为默认值，flag 可覆盖
+	mode := flag.String("mode", envOr("MCP_MODE", "stdio"), "运行模式: stdio 或 http (环境变量: MCP_MODE)")
+	addr := flag.String("addr", envOr("MCP_ADDR", ":9090"), "HTTP 模式监听地址 (环境变量: MCP_ADDR)")
+	confPath := flag.String("conf", envOr("MCP_CONF", "conf/app.conf"), "配置文件路径 (环境变量: MCP_CONF)")
 	flag.Parse()
 
 	// 加载 beego 配置
@@ -82,4 +83,12 @@ func main() {
 			os.Exit(1)
 		}
 	}
+}
+
+// envOr 读取环境变量，为空则返回默认值
+func envOr(key, defaultVal string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return defaultVal
 }

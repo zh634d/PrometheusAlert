@@ -26,7 +26,7 @@ type LanXinMsgData struct {
 
 // LanXinMessage 蓝信webhook消息请求体
 type LanXinMessage struct {
-	MsgType string       `json:"msgType"`
+	MsgType string        `json:"msgType"`
 	MsgData LanXinMsgData `json:"msgData"`
 }
 

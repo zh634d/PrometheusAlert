@@ -1,4 +1,4 @@
-FROM docker.1ms.run/golang:1.20.6-alpine3.18 as builder
+FROM docker.1ms.run/golang:1.26-alpine AS builder
 
 WORKDIR $GOPATH/src/github.com/feiyu563/PrometheusAlert
 
@@ -16,7 +16,7 @@ RUN go build
 # -----------------------------------------------------------------------------
 FROM docker.1ms.run/alpine:3.18
 
-LABEL maintainer="jikun.zhang"
+LABEL maintainer="guowei.zhang"
 
 RUN apk update && \
     apk add --no-cache tzdata && \
@@ -31,7 +31,7 @@ COPY --from=builder /go/src/github.com/feiyu563/PrometheusAlert/PrometheusAlert 
 
 COPY db/PrometheusAlertDB.db /opt/PrometheusAlertDB.db
 
-COPY conf/app-example.conf conf/app.conf
+COPY conf/app.conf conf/app.conf
 
 COPY db db
 
@@ -39,6 +39,4 @@ COPY static static
 
 COPY views views
 
-COPY docker-entrypoint.sh docker-entrypoint.sh
-
-ENTRYPOINT [ "/bin/sh", "/app/docker-entrypoint.sh" ]
+ENTRYPOINT [ "/app/PrometheusAlert" ]

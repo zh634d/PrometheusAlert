@@ -14,3 +14,4 @@ build/*
 db/*.db
 PrometheusAlert_test
 mcp/prometheus-alert-mcp
+.DS_Store
